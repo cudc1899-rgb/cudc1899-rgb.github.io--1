@@ -1,1 +1,180 @@
-m
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>cud的猫猫网站</title>
+<style>
+body { margin:0; background:#111827; color:#e5e7eb; font-family:sans-serif; overflow-x:hidden; }
+.sakura-layer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; overflow: hidden; }
+.sakura { position: absolute; top: -20px; background: #f472b6; border-radius: 10px 0 10px 0; opacity: 0.8; animation: fall linear infinite; }
+@keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 0.8; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+
+/* 猫猫层 */
+#cat { position: fixed; z-index: 10; pointer-events: none; will-change: transform; }
+svg { shape-rendering: crispEdges; display: block; filter: drop-shadow(0px 5px 5px rgba(0,0,0,0.5)); }
+
+.wrap { position:relative; z-index:20; max-width:600px; margin:0 auto; padding:40px 20px; }
+/* 👇 最上面的绿到粉渐变文字 */
+.top-gradient-title { 
+  font-size: 2rem; font-weight: bold; text-align: center; margin-bottom: 30px; letter-spacing: 2px;
+  background: linear-gradient(90deg, #4ade80 0%, #f472b6 100%); 
+  -webkit-background-clip: text; 
+  -webkit-text-fill-color: transparent; 
+  text-shadow: 0 0 20px rgba(244,114,182,0.3);
+}
+
+.title { font-size:1.6rem; font-weight:bold; color:#fff; border-bottom:3px solid #374151; padding-bottom:8px; line-height:1.5; }
+.sub { font-size:1rem; color:#9ca3af; display:inline-block; margin-top:5px; font-weight:normal; }
+ul { list-style:none; padding:0; font-size:1rem; line-height:1.8; color:#d1d5db; }
+li { margin-bottom:10px; padding-left:20px; position:relative; }
+li::before { content:'🐾'; position:absolute; left:0; font-size:1rem; top:2px; }
+.en { color:#9ca3af; font-size:0.9rem; font-style:italic; margin-top:4px;}
+
+.tag { display:inline-block; padding:5px 12px; border-radius:6px; font-weight:bold; color:#fff; margin-right:5px; }
+.c1 { background:#3b82f6; } .c2 { background:#06b6d4; } .c3 { background:#8b5cf6; }
+.linux { font-weight:bold; margin:10px 0; color:#10b981; display:inline-block; }
+
+.card { background:rgba(31,41,55,0.8); border-radius:12px; padding:20px; margin-top:20px; border:1px solid #374151; backdrop-filter: blur(5px); }
+.qq { display:flex; align-items:center; justify-content:space-between; background:#111827; padding:12px 15px; border-radius:8px; text-decoration:none; color:#fff; margin-top:10px; border-left:4px solid #f472b6; transition:0.3s; }
+.qq:hover { background:#374151; }
+.qq span:first-child { font-weight:bold; font-size:1.1rem; }
+.qq span:last-child { font-size:1.2rem; font-weight:bold; }
+
+/* 各种链接的颜色 */
+.fb { border-left-color: #1877F2; } .fb span { color: #1877F2; }
+.yt { border-left-color: #FF0000; } .yt span { color: #FF0000; }
+.gh { border-left-color: #39ff14; } .gh span { color: #39ff14; }
+.tw { border-left-color: #1DA1F2; } .tw span { color: #1DA1F2; }
+
+.time-box { display:flex; align-items:center; background:#111827; border-radius:6px; margin-bottom:15px; overflow:hidden; }
+.time-l { background:#374151; color:#d1d5db; padding:5px 10px; font-size:0.85rem; }
+.time-v { background:#f43f5e; color:#fff; padding:5px 10px; font-size:0.85rem; font-weight:bold; }
+.board { width:100%; height:120px; border-radius:8px; background-color:#0f172a; position:relative; overflow:hidden; border:1px solid #1e293b; }
+.pixel { position:absolute; top:-15px; width:10px; height:10px; background:#f472b6; box-shadow:0 0 6px #f472b6; animation:drop linear infinite; }
+@keyframes drop { 0% { top: -15px; opacity: 0.2; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { top: 120px; opacity: 0; } }
+
+.final-question { text-align: center; margin-top: 50px; font-size: 1.3rem; font-weight: bold; color: #f472b6; letter-spacing: 2px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; text-shadow: 0 0 15px #f472b6; } }
+</style>
+</head>
+<body><div class="sakura-layer" id="sakura-layer"></div>
+<div id="cat"></div>
+
+<script>
+// === 1. 像素猫猫 SVG 数据 ===
+const cats = [
+    `<svg viewBox="0 0 12 12" width="70" height="70"><rect x="2" y="1" width="2" height="2" fill="#fbbf24"/><rect x="8" y="1" width="2" height="2" fill="#fbbf24"/><rect x="2" y="3" width="8" height="5" fill="#fbbf24"/><rect x="1" y="4" width="10" height="3" fill="#fbbf24"/><rect x="3" y="4" width="1" height="2" fill="#000"/><rect x="8" y="4" width="1" height="2" fill="#000"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#000"/><rect x="7" y="6" width="1" height="1" fill="#000"/><rect x="0" y="5" width="1" height="1" fill="#000"/><rect x="11" y="5" width="1" height="1" fill="#000"/></svg>`,
+    `<svg viewBox="0 0 12 12" width="70" height="70"><rect x="2" y="1" width="2" height="2" fill="#333"/><rect x="8" y="1" width="2" height="2" fill="#333"/><rect x="2" y="3" width="8" height="5" fill="#333"/><rect x="1" y="4" width="10" height="3" fill="#333"/><rect x="3" y="4" width="1" height="2" fill="#fbbf24"/><rect x="8" y="4" width="1" height="2" fill="#fbbf24"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#fff"/><rect x="7" y="6" width="1" height="1" fill="#fff"/></svg>`,
+    `<svg viewBox="0 0 12 12" width="70" height="70"><rect x="2" y="1" width="2" height="2" fill="#fff" stroke="#ccc" stroke-width="0.2"/><rect x="8" y="1" width="2" height="2" fill="#fff" stroke="#ccc" stroke-width="0.2"/><rect x="2" y="3" width="8" height="5" fill="#fff"/><rect x="1" y="4" width="10" height="3" fill="#fff"/><rect x="3" y="4" width="1" height="2" fill="#3b82f6"/><rect x="8" y="4" width="1" height="2" fill="#3b82f6"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#ccc"/><rect x="7" y="6" width="1" height="1" fill="#ccc"/></svg>`,
+    `<svg viewBox="0 0 12 12" width="70" height="70"><rect x="2" y="1" width="2" height="2" fill="#9ca3af"/><rect x="8" y="1" width="2" height="2" fill="#9ca3af"/><rect x="2" y="3" width="8" height="5" fill="#fff"/><rect x="1" y="4" width="10" height="3" fill="#fff"/><rect x="2" y="3" width="3" height="2" fill="#9ca3af"/><rect x="3" y="4" width="1" height="2" fill="#000"/><rect x="8" y="4" width="1" height="2" fill="#000"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#000"/><rect x="7" y="6" width="1" height="1" fill="#000"/></svg>`
+];
+
+const catDiv = document.getElementById('cat');
+const catSize = 70;
+
+function changeCat() {
+    catDiv.innerHTML = cats[Math.floor(Math.random() * cats.length)];
+}
+
+// === 2. 猫猫碰壁反弹逻辑 ===
+let x = 100, y = 100, vx = 2.5, vy = 2.5;
+
+function moveCat() {
+    const maxX = window.innerWidth - catSize;
+    const maxY = window.innerHeight - catSize;
+    x += vx; y += vy;
+    let bounced = false;
+
+    if (x < 0) { x = 0; vx = -vx; bounced = true; } 
+    else if (x > maxX) { x = maxX; vx = -vx; bounced = true; }
+    if (y < 0) { y = 0; vy = -vy; bounced = true; } 
+    else if (y > maxY) { y = maxY; vy = -vy; bounced = true; }
+
+    if (bounced) changeCat(); // 撞墙就换脸
+
+    catDiv.style.transform = `translate(${x}px, ${y}px)`;
+    requestAnimationFrame(moveCat);
+}
+changeCat();
+moveCat();
+
+// === 3. 樱花生成逻辑 ===
+const sakuraLayer = document.getElementById('sakura-layer');
+for (let i = 0; i < 40; i++) {
+    const petal = document.createElement('div');
+    petal.classList.add('sakura');
+    petal.style.left = Math.random() * 100 + 'vw';
+    const size = Math.random() * 8 + 6;
+    petal.style.width = size + 'px';
+    petal.style.height = size + 'px';
+    petal.style.background = Math.random() > 0.5 ? '#f472b6' : '#fbcfe8';
+    const duration = Math.random() * 4 + 4;
+    petal.style.animationDuration = duration + 's';
+    petal.style.animationDelay = -(Math.random() * duration) + 's';
+    sakuraLayer.appendChild(petal);
+}
+
+window.addEventListener('resize', () => {
+    if (x > window.innerWidth) x = window.innerWidth / 2;
+    if (y > window.innerHeight) y = window.innerHeight / 2;
+});
+</script><div class="wrap">
+  <!-- 👇 最上面的渐变文字 -->
+  <div class="top-gradient-title">cud的猫猫网站</div>
+
+  <h2 class="title">猫猫重度依赖<br><span class="sub">（一只在屏幕里撞来撞去的猫）</span></h2>
+  
+  <ul>
+    <li>我是 cud，一个平平无奇的铲屎官。<div class="en">I'm cud, an ordinary cat owner.</div></li>
+    <li>这只猫正在试图逃离屏幕的边界。<div class="en">This cat is trying to escape the screen boundaries.</div></li>
+  </ul>
+  
+  <h2 class="title">开发概况</h2>
+  <div>
+    <span class="tag c1">C</span><span class="tag c2">C++</span><span class="tag c3">Python</span>
+  </div>
+  <div class="linux">会一点点 Linux</div>
+  
+  <h2 class="title">联系方式</h2>
+  <div class="card">
+    <p style="margin:0; font-size:0.9rem; color:#9ca3af;">找到我的方式：</p>
+    <a href="https://www.facebook.com/" target="_blank" class="qq fb"><span>Facebook</span><span>↗</span></a>
+    <a href="https://www.youtube.com/@udc-j7n" target="_blank" class="qq yt"><span>YouTube</span><span>↗</span></a>
+    <a href="https://github.com/cudc1899-rgb" target="_blank" class="qq gh"><span>GitHub</span><span>↗</span></a>
+    <a href="https://twitter.com/cude4xo" target="_blank" class="qq tw"><span>Twitter</span><span>↗</span></a>
+  </div>
+  
+  <h2 class="title">近期动态</h2>
+  <div class="card">
+    <div class="time-box"><span class="time-l">Obsession Time</span><span class="time-v">520小时52分钟0秒</span></div>
+    <p style="font-size:0.85rem; color:#9ca3af; margin:0 0 15px 0;">猫猫正在盯着你...</p>
+    
+    <!-- 像素色块雨 -->
+    <div class="board">
+      <div class="pixel" style="left:10px; animation-duration:3.5s; animation-delay:-0.2s;"></div>
+      <div class="pixel" style="left:30px; animation-duration:4.5s; animation-delay:-2s;"></div>
+      <div class="pixel" style="left:50px; animation-duration:3.8s; animation-delay:-1s;"></div>
+      <div class="pixel" style="left:80px; animation-duration:5s; animation-delay:-3.5s;"></div>
+      <div class="pixel" style="left:100px; animation-duration:3.2s; animation-delay:-0.5s;"></div>
+      <div class="pixel" style="left:120px; animation-duration:4.8s; animation-delay:-2.8s;"></div>
+      <div class="pixel" style="left:140px; animation-duration:3.9s; animation-delay:-1.5s;"></div>
+      <div class="pixel" style="left:160px; animation-duration:4.1s; animation-delay:-3s;"></div>
+      <div class="pixel" style="left:180px; animation-duration:3.4s; animation-delay:-0.8s;"></div>
+      <div class="pixel" style="left:200px; animation-duration:4.4s; animation-delay:-2.2s;"></div>
+      <div class="pixel" style="left:220px; animation-duration:3.7s; animation-delay:-1.2s;"></div>
+      <div class="pixel" style="left:240px; animation-duration:4.6s; animation-delay:-3.8s;"></div>
+      <div class="pixel" style="left:260px; animation-duration:3.3s; animation-delay:-0.1s;"></div>
+      <div class="pixel" style="left:280px; animation-duration:4.9s; animation-delay:-2.5s;"></div>
+    </div>
+  </div>
+
+  <!-- 底部最终问题（换了个可爱的颜色） -->
+  <div class="final-question">
+    少羽叫什么名字？
+  </div>
+
+</div>
+</body>
+</html>

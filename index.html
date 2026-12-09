@@ -3,96 +3,128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>猫猫大乱撞</title>
+<title>绿板与猫</title>
 <style>
-    /* 👇 核心：粉绿渐变背景 */
+    /* 粉绿渐变背景 */
     body, html {
-        margin: 0; padding: 0; width: 100%; height: 100%;
-        overflow: hidden;
+        margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
         background: linear-gradient(135deg, #ffd1dc 0%, #fdfbfb 50%, #c1f0c1 100%);
+        font-family: sans-serif;
     }
 
-    /* 樱花层 */
-    .sakura-layer {
-        position: absolute;
-        top: 0; left: 0; width: 100%; height: 100%;
-        pointer-events: none;
-        z-index: 1;
+    /* 👇 满天 45度角的粉色方块雨 */
+    .square-rain {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
     }
-
-    /* 樱花瓣样式 */
-    .petal {
-        position: absolute;
-        top: -20px;
-        background: #ff8da1; 
-        border-radius: 15px 0 15px 0;
-        opacity: 0.7;
-        box-shadow: 0 0 5px rgba(255, 141, 161, 0.3);
-        animation: fall linear infinite;
+    .square {
+        position: absolute; top: -50px;
+        width: 10px; height: 10px;
+        background: #ff8da1; opacity: 0.6;
+        border-radius: 2px;
+        /* 旋转45度，模拟从右往左下的斜向轨迹 */
+        animation: fallDiagonal linear infinite;
     }
-
-    @keyframes fall {
-        0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+    @keyframes fallDiagonal {
+        0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
         10% { opacity: 0.8; }
-        90% { opacity: 0.8; }
-        100% { transform: translateY(110vh) rotate(360deg) translateX(50px); opacity: 0; }
+        100% { transform: translate(-100vw, 100vh) rotate(45deg); opacity: 0; }
     }
 
-    /* 👇 满屏的猫猫容器 */
-    .cat {
-        position: absolute;
-        z-index: 10;
-        will-change: transform;
+    /* 👇 纯 CSS 简笔画猫咪（防拦截） */
+    .cat-box {
+        position: absolute; z-index: 5;
+        width: 60px; height: 60px;
+        /* 让猫在屏幕上半部分来回平移 */
+        animation: catFloat 8s infinite alternate ease-in-out;
     }
-    
-    /* 确保SVG像素画锐利 */
-    svg { 
-        shape-rendering: crispEdges; 
-        display: block;
-        filter: drop-shadow(0px 5px 5px rgba(0,0,0,0.1));
+    .cat-svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1)); }
+    @keyframes catFloat {
+        0% { transform: translate(10vw, 20vh) scaleX(1); }
+        49% { transform: translate(80vw, 30vh) scaleX(1); }
+        50% { transform: translate(80vw, 30vh) scaleX(-1); } /* 翻转脸 */
+        100% { transform: translate(10vw, 20vh) scaleX(-1); }
+    }
+
+    /* 👇 纯 CSS 樱花 */
+    .sakura-1, .sakura-2 {
+        position: absolute; width: 12px; height: 12px; background: #ff8da1;
+        border-radius: 12px 0 12px 0; opacity: 0.7; z-index: 2;
+    }
+    .sakura-1 { top: -20px; left: 20%; animation: fallSakura 6s infinite linear; }
+    .sakura-2 { top: -20px; left: 70%; animation: fallSakura 8s infinite linear 2s; }
+    @keyframes fallSakura {
+        0% { transform: translateY(0) rotate(0deg); }
+        100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* 👇 底部唯一的绿色色板 */
+    .green-board {
+        position: absolute; bottom: 0; left: 0; width: 100%; height: 150px;
+        background-color: #1b4d3e; /* 深绿色底色 */
+        border-top: 4px solid #39ff14; /* 荧光绿边框 */
+        z-index: 10;
+        /* 绿色网格线 */
+        background-image: 
+            linear-gradient(to right, rgba(57, 255, 20, 0.2) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(57, 255, 20, 0.2) 1px, transparent 1px);
+        background-size: 15px 15px;
+        overflow: hidden;
+    }
+    /* 色板里的粉色方块雨 */
+    .board-pixel {
+        position: absolute; top: -20px; width: 15px; height: 15px;
+        background: #ff8da1; box-shadow: 0 0 8px #ff8da1;
+        animation: dropPixel linear infinite;
+    }
+    @keyframes dropPixel {
+        0% { top: -20px; opacity: 1; }
+        100% { top: 150px; opacity: 0; }
     }
 </style>
 </head>
-<body>
+<body><!-- 满天45度角粉色方块雨 -->
+    <div class="square-rain">
+        <div class="square" style="left: 10%; animation-duration: 4s; animation-delay: 0s;"></div>
+        <div class="square" style="left: 30%; animation-duration: 5s; animation-delay: 1s;"></div>
+        <div class="square" style="left: 50%; animation-duration: 3.5s; animation-delay: 2s;"></div>
+        <div class="square" style="left: 70%; animation-duration: 6s; animation-delay: 0.5s;"></div>
+        <div class="square" style="left: 90%; animation-duration: 4.5s; animation-delay: 1.5s;"></div>
+        <div class="square" style="left: 20%; animation-duration: 5.5s; animation-delay: 3s;"></div>
+        <div class="square" style="left: 60%; animation-duration: 4s; animation-delay: 2.5s;"></div>
+        <div class="square" style="left: 80%; animation-duration: 3s; animation-delay: 1s;"></div>
+    </div>
 
-    <!-- 樱花容器 -->
-    <div class="sakura-layer" id="sakura-layer"></div>
+    <!-- 樱花 -->
+    <div class="sakura-1"></div>
+    <div class="sakura-2"></div>
 
-    <script>
-        // === 1. 像素猫猫 SVG 数据 ===
-        const catImages = [
-            // 橘猫
-            `<svg viewBox="0 0 12 12" width="50" height="50"><rect x="2" y="1" width="2" height="2" fill="#fbbf24"/><rect x="8" y="1" width="2" height="2" fill="#fbbf24"/><rect x="2" y="3" width="8" height="5" fill="#fbbf24"/><rect x="1" y="4" width="10" height="3" fill="#fbbf24"/><rect x="3" y="4" width="1" height="2" fill="#000"/><rect x="8" y="4" width="1" height="2" fill="#000"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#000"/><rect x="7" y="6" width="1" height="1" fill="#000"/><rect x="0" y="5" width="1" height="1" fill="#000"/><rect x="11" y="5" width="1" height="1" fill="#000"/></svg>`,
-            // 黑猫
-            `<svg viewBox="0 0 12 12" width="50" height="50"><rect x="2" y="1" width="2" height="2" fill="#333"/><rect x="8" y="1" width="2" height="2" fill="#333"/><rect x="2" y="3" width="8" height="5" fill="#333"/><rect x="1" y="4" width="10" height="3" fill="#333"/><rect x="3" y="4" width="1" height="2" fill="#fbbf24"/><rect x="8" y="4" width="1" height="2" fill="#fbbf24"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#fff"/><rect x="7" y="6" width="1" height="1" fill="#fff"/></svg>`,
-            // 白猫
-            `<svg viewBox="0 0 12 12" width="50" height="50"><rect x="2" y="1" width="2" height="2" fill="#fff" stroke="#ccc" stroke-width="0.2"/><rect x="8" y="1" width="2" height="2" fill="#fff" stroke="#ccc" stroke-width="0.2"/><rect x="2" y="3" width="8" height="5" fill="#fff"/><rect x="1" y="4" width="10" height="3" fill="#fff"/><rect x="3" y="4" width="1" height="2" fill="#3b82f6"/><rect x="8" y="4" width="1" height="2" fill="#3b82f6"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#ccc"/><rect x="7" y="6" width="1" height="1" fill="#ccc"/></svg>`,
-            // 灰白猫
-            `<svg viewBox="0 0 12 12" width="50" height="50"><rect x="2" y="1" width="2" height="2" fill="#9ca3af"/><rect x="8" y="1" width="2" height="2" fill="#9ca3af"/><rect x="2" y="3" width="8" height="5" fill="#fff"/><rect x="1" y="4" width="10" height="3" fill="#fff"/><rect x="2" y="3" width="3" height="2" fill="#9ca3af"/><rect x="3" y="4" width="1" height="2" fill="#000"/><rect x="8" y="4" width="1" height="2" fill="#000"/><rect x="5" y="5" width="2" height="1" fill="#f472b6"/><rect x="4" y="6" width="1" height="1" fill="#000"/><rect x="7" y="6" width="1" height="1" fill="#000"/></svg>`
-        ];
+    <!-- 乱飘的猫（纯CSS） -->
+    <div class="cat-box">
+        <svg class="cat-svg" viewBox="0 0 12 12">
+            <rect x="2" y="1" width="2" height="2" fill="#fbbf24"/>
+            <rect x="8" y="1" width="2" height="2" fill="#fbbf24"/>
+            <rect x="2" y="3" width="8" height="5" fill="#fbbf24"/>
+            <rect x="1" y="4" width="10" height="3" fill="#fbbf24"/>
+            <rect x="3" y="4" width="1" height="2" fill="#000"/>
+            <rect x="8" y="4" width="1" height="2" fill="#000"/>
+            <rect x="5" y="5" width="2" height="1" fill="#f472b6"/>
+            <rect x="4" y="6" width="1" height="1" fill="#000"/>
+            <rect x="7" y="6" width="1" height="1" fill="#000"/>
+            <rect x="0" y="5" width="1" height="1" fill="#000"/>
+            <rect x="11" y="5" width="1" height="1" fill="#000"/>
+        </svg>
+    </div>
 
-        const catSize = 50; // 多只猫的话，尺寸稍微调小一点
-        const catCount = 12; // 屏幕上的猫猫数量，想多可以改大
-        const cats = [];
+    <!-- 底部绿色色板 -->
+    <div class="green-board">
+        <div class="board-pixel" style="left: 5%; animation-duration: 2s; animation-delay: 0s;"></div>
+        <div class="board-pixel" style="left: 20%; animation-duration: 2.5s; animation-delay: 0.5s;"></div>
+        <div class="board-pixel" style="left: 35%; animation-duration: 1.8s; animation-delay: 1s;"></div>
+        <div class="board-pixel" style="left: 50%; animation-duration: 2.2s; animation-delay: 1.5s;"></div>
+        <div class="board-pixel" style="left: 65%; animation-duration: 2.8s; animation-delay: 0.2s;"></div>
+        <div class="board-pixel" style="left: 80%; animation-duration: 2s; animation-delay: 1.2s;"></div>
+        <div class="board-pixel" style="left: 95%; animation-duration: 2.4s; animation-delay: 0.8s;"></div>
+    </div>
 
-        // === 2. 初始化所有猫猫 ===
-        for (let i = 0; i < catCount; i++) {
-            let el = document.createElement('div');
-            el.classList.add('cat');
-            // 给初始的猫脸
-            el.innerHTML = catImages[Math.floor(Math.random() * catImages.length)];
-            document.body.appendChild(el);
-
-            cats.push({
-                el: el,
-                x: Math.random() * (window.innerWidth - catSize),
-                y: Math.random() * (window.innerHeight - catSize),
-                // 随机速度，随机正负方向
-                vx: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 2 + 1.5),
-                vy: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 2 + 1.5)
-            });
-        }
-
-        // === 3. 猫猫大军乱撞逻辑 ===
-        function moveCats() {
-            const maxX = 
+</body>
+</html>
